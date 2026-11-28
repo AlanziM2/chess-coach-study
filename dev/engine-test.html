@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Engine smoke test</title>
+<pre id="out">running…</pre>
+<script src="../lib/chess.js"></script>
+<script src="../lib/engine.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('out');
+  const log = (s) => { out.textContent += '\n' + s; };
+  const eng = new EngineLib.Engine('../engine/stockfish-18-lite-single.js');
+  const t0 = performance.now();
+  await eng.start();
+  log('ready: ' + eng.name + ' in ' + Math.round(performance.now() - t0) + 'ms');
+  const r1 = await eng.analyze(ChessCore.START_FEN, { depth: 14, multipv: 3 });
+  log('start d14: ' + r1.lines.map((l) => ChessCore.pvToSan(ChessCore.Position.start(), l.pv, 3).join(' ') + ' ' + JSON.stringify(l.score)).join(' | '));
+  const mateFen = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 3';
+  const r2 = await eng.analyze(mateFen, { depth: 10 });
+  log('mate-in-1 found: ' + r2.bestmove + ' ' + JSON.stringify(r2.lines[0].score));
+  const t1 = performance.now();
+  const r3 = await eng.analyze('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', { depth: 16, movetime: 700 });
+  log('scholar: ' + r3.bestmove + ' depth ' + r3.depth + ' ' + JSON.stringify(r3.lines[0].score) + ' in ' + Math.round(performance.now() - t1) + 'ms');
+  const p = eng.analyze(ChessCore.START_FEN, { movetime: 5000 });
+  setTimeout(() => eng.analyze(mateFen, { depth: 8, preempt: true }).then((r) => log('preempt ok: ' + r.bestmove)), 300);
+  const pr = await p;
+  log('first job stopped: ' + pr.stopped);
+  log('DONE');
+})().catch((e) => { document.getElementById('out').textContent += '\nERROR ' + e; });
+</script>

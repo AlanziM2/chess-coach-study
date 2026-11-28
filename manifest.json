@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Coach",
+  "version": "1.0.0",
+  "description": "Stockfish study companion for chess.com: opening book, best moves on bots and finished games, and a library of your recurring mistakes.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "unlimitedStorage", "sidePanel", "tabs"],
+  "host_permissions": ["https://www.chess.com/*"],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel/index.html" },
+  "action": {
+    "default_title": "Open Chess Coach",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": ["content/reader.js"],
+      "css": ["content/overlay.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

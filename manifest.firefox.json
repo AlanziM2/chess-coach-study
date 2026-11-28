@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Coach",
+  "version": "1.0.0",
+  "description": "Stockfish companion for chess.com with live move suggestions, an opening book, game reviews, and a library of your recurring mistakes.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chess-coach@personal-study",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["storage", "unlimitedStorage", "tabs", "clipboardWrite"],
+  "host_permissions": ["https://www.chess.com/*"],
+  "background": { "scripts": ["background.firefox.js"] },
+  "sidebar_action": {
+    "default_title": "Chess Coach",
+    "default_panel": "sidepanel/index.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" },
+    "open_at_install": false
+  },
+  "action": {
+    "default_title": "Toggle Chess Coach",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": ["content/reader.js"],
+      "css": ["content/overlay.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
